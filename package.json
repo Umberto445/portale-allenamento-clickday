@@ -1,0 +1,14 @@
+{
+  "name": "portale-allenamento-clickday",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Portale allenamento click day con tre quiz rigenerabili, login, tempi e pannello amministratore.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check app.js && node --check server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
