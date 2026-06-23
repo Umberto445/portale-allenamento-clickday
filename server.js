@@ -138,18 +138,6 @@ async function handleApi(request, response) {
   if (url.pathname === "/api/round/restart" && request.method === "POST") {
     const body = await readBody(request);
     const username = String(body.username || "").trim().toLowerCase();
-    const currentSession = await getSessionFor(username);
-    const attempts = await readJson(attemptsFile);
-    const completed = attempts.filter((attempt) =>
-      attempt.username === username &&
-      attempt.roundId === currentSession.id
-    );
-
-    if (completed.length < 3) {
-      sendJson(response, 409, { error: "Completa prima i 3 quiz della sessione attuale" });
-      return;
-    }
-
     sendJson(response, 201, await restartSessionFor(username));
     return;
   }
@@ -164,21 +152,7 @@ async function handleApi(request, response) {
     const attempts = await readJson(attemptsFile);
     const username = String(body.username || "").trim().toLowerCase();
     const round = await getSessionFor(username);
-    const quizSlot = Number(body.quizSlot);
-    if (body.roundId && body.roundId !== round.id) {
-      sendJson(response, 409, { error: "La sessione e cambiata: rientra nella prova generale" });
-      return;
-    }
-    const alreadyDone = attempts.some((attempt) =>
-      attempt.username === username &&
-      attempt.roundId === round.id &&
-      Number(attempt.quizSlot) === quizSlot
-    );
-
-    if (alreadyDone) {
-      sendJson(response, 409, { error: "Questa prova e gia stata completata nella sessione attuale" });
-      return;
-    }
+    const quizSlot = Number(body.quizSlot) || 1;
 
     attempts.unshift({
       id: crypto.randomUUID(),
@@ -248,7 +222,7 @@ async function main() {
   const port = process.env.PORT || 4175;
   const host = process.env.HOST || "0.0.0.0";
   server.listen(port, host, () => {
-    console.log(`Portale sessione click day pronto: http://${host}:${port}`);
+    console.log("Portale allenamento click day pronto: http://" + host + ":" + port);
   });
 }
 
